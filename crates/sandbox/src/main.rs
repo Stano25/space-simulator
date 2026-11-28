@@ -6,7 +6,11 @@ use engine::render::camera::{GpuCamera, CameraUniform, Projection, SAFE_FRAC_PI_
 use engine::input::input::InputState;
 use engine::time::time::Time;
 
-use sandbox::physics::{components::TimeWarp, input::time_warp_input_system,
+use sandbox::camera::{components::TrackingState,
+                      input::tracking_state_input_system,
+                      systems::tracking_camera_system};
+use sandbox::physics::{components::TimeWarp,
+                       input::time_warp_input_system,
                        systems::propagation_system};
 use sandbox::render::systems::sandbox_render_system;
 use sandbox::render::skybox::{setup_skybox_system, update_skybox_system};
@@ -28,6 +32,7 @@ fn main() {
             ..Default::default()
         })
         .insert_resource(TimeWarp::default())
+        .insert_resource(TrackingState::default())
 
         // STARTUP (runs once at launch)
         .add_startup_system((test_system, setup_skybox_system))
@@ -35,6 +40,8 @@ fn main() {
         // UPDATE (runs every tick in about_to_wait)
         .add_system((camera_system, update_skybox_system, propagation_system))
         .add_system(time_warp_input_system.before(propagation_system))
+        .add_system(tracking_camera_system.after(propagation_system))
+        .add_system(tracking_state_input_system.before(tracking_camera_system))
 
         // RENDER (runs on WindowEvent::RedrawRequested)
         .set_render_system(sandbox_render_system)

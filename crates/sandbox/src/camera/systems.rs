@@ -1,6 +1,6 @@
-use crate::camera::components::{TrackingState, TRACK_YAW, TRACK_PITCH, TRACK_DIRECTION};
+use crate::camera::components::TrackingState;
 
-use engine::{render::{camera::Camera, instance::Transform}};
+use engine::render::{camera::Camera, instance::Transform};
 
 use bevy_ecs::prelude::*;
 
@@ -15,8 +15,8 @@ pub fn tracking_camera_system(
             return;
         };
 
-        camera.yaw = TRACK_YAW;
-        camera.pitch = TRACK_PITCH;
+        camera.yaw = tracking_state.yaw;
+        camera.pitch = tracking_state.pitch;
 
         // Sort by Entity id
         let mut targets: Vec<(Entity, &Transform)> = objects.iter().collect();
@@ -26,6 +26,7 @@ pub fn tracking_camera_system(
         targets.sort_by_key(|(entity, _)| *entity);
 
         let (_, target) = targets[tracking_state.target_index % targets.len()];
-        camera.position = target.position - TRACK_DIRECTION * target.scale.as_dvec3() * tracking_state.zoomout;
+        camera.position = target.position -
+            tracking_state.direction.as_dvec3() * target.scale.as_dvec3() * tracking_state.zoomout as f64;
     }
 }

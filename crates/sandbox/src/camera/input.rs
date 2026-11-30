@@ -3,7 +3,9 @@ use crate::camera::components::TrackingState;
 use engine::input::input::InputState;
 
 use bevy_ecs::prelude::*;
-use winit::keyboard::KeyCode;
+use winit::{keyboard::KeyCode,
+            event::MouseButton};
+use glam::Vec2;
 
 pub fn tracking_state_input_system(
     input: Res<InputState>,
@@ -22,9 +24,18 @@ pub fn tracking_state_input_system(
         }
 
         // Mouse wheel -> tracking zoom (scroll up zooms in)
-        let scroll_delta = input.get_scroll_delta().y as f64;
+        let scroll_delta = input.get_scroll_delta().y;
         if scroll_delta != 0.0 {
             tracking_state.zoomout = (tracking_state.zoomout - scroll_delta * 2.0).clamp(1.0, 500.0);
+        }
+
+        // Mpuse movement (with left buton down)
+        if input.is_button_pressed(MouseButton::Left) {
+            let mouse_delta = input.get_mouse_delta();
+            if  mouse_delta != Vec2::ZERO {
+                tracking_state.yaw += mouse_delta.x / 800.0;
+            }
+            tracking_state.recalculate_dir();
         }
     }
 }

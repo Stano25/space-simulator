@@ -34,6 +34,7 @@ pub fn tracking_state_input_system(
             let mouse_delta = input.get_mouse_delta();
             if  mouse_delta != Vec2::ZERO {
                 tracking_state.yaw += mouse_delta.x / 800.0;
+                tracking_state.pitch = (tracking_state.pitch - mouse_delta.y / 800.0).clamp(-1.56, 1.56);
             }
             tracking_state.recalculate_dir();
         }
